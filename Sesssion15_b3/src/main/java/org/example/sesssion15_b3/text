@@ -1,0 +1,59 @@
+Phần A – Phân tích & Thiết kế
+1. Input/Output
+Input (Query Parameters từ URL)
+
+page: số trang hiện tại (ví dụ: ?page=2)
+
+size: số đơn hàng mỗi trang (ví dụ: ?size=10)
+
+status: trạng thái đơn hàng cần lọc (ví dụ: ?status=DELIVERED)
+
+sortBy: cột cần sắp xếp (ví dụ: ?sortBy=createdDate)
+
+direction: hướng sắp xếp (ASC/DESC)
+
+Output (Model gửi xuống View)
+
+orders: danh sách đơn hàng theo trang, trạng thái, sắp xếp
+
+currentPage: số trang hiện tại
+
+totalPages: tổng số trang
+
+statusFilter: trạng thái đang chọn
+
+sortBy, direction: thông tin sắp xếp để hiển thị lại trên giao diện
+
+2. Giải pháp kỹ thuật
+Spring Data JPA cung cấp sẵn các interface/class:
+
+Page<T>: đại diện cho một trang dữ liệu (bao gồm content, totalPages, totalElements).
+
+Pageable: đối tượng truyền vào repository để phân trang và sắp xếp.
+
+Sort: đối tượng mô tả cách sắp xếp (theo cột, ASC/DESC).
+
+→ Kết hợp Pageable + Sort để vừa phân trang vừa sắp xếp.
+
+3. Luồng xử lý
+Browser: Người dùng nhập URL với query params.
+
+Controller: Nhận tham số, parse về page, size, status, sortBy, direction.
+
+Service:
+
+Kiểm tra bẫy dữ liệu:
+
+Nếu page < 0 → gán lại page = 0.
+
+Nếu page > totalPages → gán lại page = totalPages - 1.
+
+Nếu sortBy không hợp lệ → gán mặc định createdDate DESC.
+
+Gọi repository với Pageable.
+
+Repository: Truy vấn DB bằng findByUserIdAndStatus(userId, status, pageable).
+
+Controller: Đưa Page<Order> vào Model.
+
+View (JSP/Thymeleaf): Hiển thị danh sách đơn hàng, phân trang, nút sắp xếp.
